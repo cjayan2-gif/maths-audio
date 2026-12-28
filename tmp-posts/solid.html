@@ -1,0 +1,188 @@
+<div id="kd"></div>
+<style>
+#kd{font-family:'Segoe UI',Arial,sans-serif;color:#1e3a6e;max-width:980px;margin:0 auto}
+#kd *{box-sizing:border-box}
+.kd-hero{background:linear-gradient(135deg,#1e3a6e,#2b4f8e);color:#fff;border:3px solid #ffd75e;border-radius:18px;padding:20px;text-align:center;margin-bottom:14px}
+.kd-hero h2{margin:0 0 6px;color:#ffd75e;font-size:26px}.kd-hero p{margin:0;font-size:15px}
+.kd-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+.kd-tab{background:#fff;border:2px solid #1e3a6e;color:#1e3a6e;border-radius:22px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.kd-tab.on{background:#1e3a6e;color:#ffd75e}
+.kd-card{background:#fffdf5;border:2px solid #ffd75e;border-radius:16px;padding:16px;margin-bottom:14px}
+.kd-card h3{margin:0 8px 8px 0;font-size:20px;display:inline-block}
+.kd-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.kd-col{flex:1;min-width:260px}
+.kd-btn{background:#1e3a6e;color:#ffd75e;border:2px solid #1e3a6e;border-radius:22px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;margin:4px}
+.kd-btn.gold{background:#ffd75e;color:#1e3a6e;border-color:#e6b800}.kd-btn.ghost{background:#fff;color:#1e3a6e}.kd-btn.sel{background:#ffd75e;color:#1e3a6e;border-color:#e6b800}
+.kd-opt{background:#fff;border:2px solid #c9d4ea;color:#1e3a6e;border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px;cursor:pointer;margin:4px;min-width:54px}
+.kd-opt.correct{background:#2e9d4f;border-color:#2e9d4f;color:#fff}.kd-opt.wrong{background:#d9463b;border-color:#d9463b;color:#fff}
+.kd-q{font-size:19px;font-weight:700;margin:6px 0 10px}
+.kd-fb{min-height:24px;font-weight:700;margin-top:8px;font-size:15px}.kd-fb.ok{color:#2e7d32}.kd-fb.no{color:#c62828}
+.kd-score{display:inline-block;background:#1e3a6e;color:#ffd75e;border-radius:14px;padding:4px 12px;font-weight:700;font-size:14px;vertical-align:top}
+.kd-stage svg{background:#fff;border:2px solid #e3e9f5;border-radius:14px;max-width:100%;height:auto;display:block;margin:0 auto;touch-action:none;cursor:grab}
+.kd-note{background:#eef3ff;border-left:5px solid #1e3a6e;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.kd-count{font-size:28px;font-weight:800;color:#e6a800;min-height:38px}
+.kd-pick{display:inline-block;border:3px solid #c9d4ea;border-radius:12px;margin:6px;padding:4px;cursor:pointer;background:#fff;vertical-align:top}
+.kd-pick.correct{border-color:#2e9d4f;background:#e3f6e8}.kd-pick.wrong{border-color:#d9463b;background:#fde7e5}
+.kd-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.kd-line{margin:6px 0}.kd-line b{display:inline-block;min-width:80px}
+@media(max-width:600px){.kd-hero h2{font-size:21px}}
+</style>
+<script>
+(function(){
+var root=document.getElementById('kd');if(!root)return;
+var NS='http://www.w3.org/2000/svg';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function sv(tag,a,p,doc){var e=(doc||document).createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function rint(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var score={ok:0,all:0},scoreEls=[];
+function upScore(){scoreEls.forEach(function(e){e.textContent='\u2b50 '+score.ok+' / '+score.all})}
+function scoreBox(){var s=el('span','kd-score');scoreEls.push(s);upScore();return s}
+function mark(btn,ok){btn.classList.add(ok?'correct':'wrong');score.all++;if(ok)score.ok++;upScore()}
+function head(c,t){var top=el('div');top.appendChild(el('h3',null,t));top.appendChild(scoreBox());c.appendChild(top)}
+
+/* ---------- solids ---------- */
+function prism(n,r,h){var v=[],f=[],i;for(i=0;i<n;i++){var a=i*2*Math.PI/n+Math.PI/n;v.push([r*Math.cos(a),-h/2,r*Math.sin(a)])}for(i=0;i<n;i++){var a2=i*2*Math.PI/n+Math.PI/n;v.push([r*Math.cos(a2),h/2,r*Math.sin(a2)])}
+ var bot=[],top=[];for(i=0;i<n;i++){bot.push(i);top.push(n+n-1-i)}f.push(bot.reverse());f.push(top.reverse());for(i=0;i<n;i++){var j=(i+1)%n;f.push([i,j,n+j,n+i])}return{v:v,f:f}}
+function pyramid(n,r,h){var v=[],f=[],i;for(i=0;i<n;i++){var a=i*2*Math.PI/n+Math.PI/n;v.push([r*Math.cos(a),h/2,r*Math.sin(a)])}v.push([0,-h/2,0]);var base=[];for(i=0;i<n;i++)base.push(i);f.push(base);for(i=0;i<n;i++)f.push([i,(i+1)%n,n]);return{v:v,f:f}}
+function box(a,b,c){var v=[];[-1,1].forEach(function(x){[-1,1].forEach(function(y){[-1,1].forEach(function(z){v.push([x*a/2,y*b/2,z*c/2])})})});
+ return{v:v,f:[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]]}}
+function curved(kind){var v=[],f=[],n=24,i,j;if(kind==='cylinder'){for(i=0;i<n;i++){var a=i*2*Math.PI/n;v.push([Math.cos(a)*.75,-.8,Math.sin(a)*.75])}for(i=0;i<n;i++){var a2=i*2*Math.PI/n;v.push([Math.cos(a2)*.75,.8,Math.sin(a2)*.75])}var b=[],t=[];for(i=0;i<n;i++){b.push(i);t.push(n+i)}f.push(b,t);for(i=0;i<n;i++)f.push([i,(i+1)%n,n+(i+1)%n,n+i])}
+ else if(kind==='cone'){for(i=0;i<n;i++){var a3=i*2*Math.PI/n;v.push([Math.cos(a3)*.8,.75,Math.sin(a3)*.8])}v.push([0,-.9,0]);var bb=[];for(i=0;i<n;i++)bb.push(i);f.push(bb);for(i=0;i<n;i++)f.push([i,(i+1)%n,n])}
+ else{var m=14;for(i=0;i<=m;i++){var ph=i*Math.PI/m;for(j=0;j<n;j++){var th=j*2*Math.PI/n;v.push([Math.sin(ph)*Math.cos(th)*.95,Math.cos(ph)*.95,Math.sin(ph)*Math.sin(th)*.95])}}for(i=0;i<m;i++)for(j=0;j<n;j++){var p=i*n+j,q=i*n+(j+1)%n;f.push([p,q,q+n,p+n])}}return{v:v,f:f}}
+var SOLIDS=[
+ {k:'cube',n:'Cube',g:box(1.2,1.2,1.2),c:'#74c0fc',fev:[6,12,8]},
+ {k:'cuboid',n:'Cuboid',g:box(1.8,.7,1.1),c:'#ff922b',fev:[6,12,8]},
+ {k:'triprism',n:'Triangular prism',g:prism(3,.85,1.6),c:'#8ce99a',fev:[5,9,6]},
+ {k:'sqpyr',n:'Square pyramid',g:pyramid(4,.95,1.4),c:'#ffd43b',fev:[5,8,5]},
+ {k:'tetra',n:'Triangular pyramid (tetrahedron)',g:pyramid(3,.95,1.3),c:'#f783ac',fev:[4,6,4]},
+ {k:'pentprism',n:'Pentagonal prism',g:prism(5,.85,1.3),c:'#b197fc',fev:[7,15,10]},
+ {k:'hexprism',n:'Hexagonal prism',g:prism(6,.85,1.2),c:'#66d9e8',fev:[8,18,12]},
+ {k:'hexpyr',n:'Hexagonal pyramid',g:pyramid(6,.9,1.4),c:'#ffa8a8',fev:[7,12,7]},
+ {k:'cylinder',n:'Cylinder',g:curved('cylinder'),c:'#63e6be',curved:true,fev:[3,2,0],note:'2 flat faces + 1 curved surface, 2 curved edges, no vertices'},
+ {k:'cone',n:'Cone',g:curved('cone'),c:'#ffc078',curved:true,fev:[2,1,1],note:'1 flat face + 1 curved surface, 1 curved edge, 1 vertex (the apex)'},
+ {k:'sphere',n:'Sphere',g:curved('sphere'),c:'#a5d8ff',curved:true,fev:[1,0,0],note:'1 curved surface, no edges, no vertices'}];
+SOLIDS.forEach(function(s){if(s.curved)return;var E={},list=[];s.g.f.forEach(function(f){for(var i=0;i<f.length;i++){var a=f[i],b=f[(i+1)%f.length],k=Math.min(a,b)+'-'+Math.max(a,b);if(!E[k]){E[k]=1;list.push([a,b])}}});s.edges=list});
+/* draw a solid with rotation */
+function render(svg,s,yaw,pitch,opt,W,H,doc){opt=opt||{};W=W||320;H=H||300;while(svg.firstChild)svg.removeChild(svg.firstChild);var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),S=Math.min(W,H)*.36;
+ var P=s.g.v.map(function(p){var x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];var y2=y*cp-z*sp,z2=y*sp+z*cp;return[W/2+x*S,H/2+y2*S,z2]});
+ var faces=s.g.f.map(function(f,i){var z=0;f.forEach(function(j){z+=P[j][2]});var a=P[f[0]],b=P[f[1]],c=P[f[2]];var nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return{f:f,i:i,z:z/f.length,nz:nz}});
+ faces.sort(function(a,b){return b.z-a.z});
+ var FC=['#ff8787','#ffd43b','#69db7c','#4dabf7','#da77f2','#ffa94d','#63e6be','#f783ac','#a9e34b','#748ffc','#ffc078','#99e9f2'];
+ faces.forEach(function(fc){var col=s.c;if(opt.faces&&!s.curved)col=FC[fc.i%FC.length];if(opt.faces&&s.curved)col=fc.i<(s.k==='cone'?1:s.k==='cylinder'?2:0)?FC[fc.i]:'#4dabf7';
+  var shade=Math.max(.55,Math.min(1,.75+fc.nz/(S*S*2)));sv('polygon',{points:fc.f.map(function(j){return P[j][0].toFixed(1)+','+P[j][1].toFixed(1)}).join(' '),fill:col,'fill-opacity':opt.wire?.15:.88*shade+.1,stroke:s.curved?col:'#1e3a6e','stroke-width':s.curved?.6:1.6,'stroke-linejoin':'round'},svg,doc)});
+ if(!s.curved&&opt.edges){var n=opt.edgeCount==null?s.edges.length:opt.edgeCount;s.edges.slice(0,n).forEach(function(e){sv('line',{x1:P[e[0]][0],y1:P[e[0]][1],x2:P[e[1]][0],y2:P[e[1]][1],stroke:'#d9463b','stroke-width':5,'stroke-linecap':'round'},svg,doc)})}
+ if(!s.curved&&opt.wire){s.edges.forEach(function(e){sv('line',{x1:P[e[0]][0],y1:P[e[0]][1],x2:P[e[1]][0],y2:P[e[1]][1],stroke:'#1e3a6e','stroke-width':2,'stroke-dasharray':(P[e[0]][2]+P[e[1]][2])>0?'5 4':''},svg,doc)})}
+ if(!s.curved&&opt.verts){var m=opt.vertCount==null?P.length:opt.vertCount;P.slice(0,m).forEach(function(p){sv('circle',{cx:p[0],cy:p[1],r:7,fill:'#e6a800',stroke:'#1e3a6e','stroke-width':2},svg,doc)})}
+ return P}
+function spinner(st,s,opt,W,H){W=W||320;H=H||300;var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H},st),yaw=.6,pitch=.45,drag=null,auto=true;
+ function draw(){render(svg,s,yaw,pitch,opt(),W,H)}
+ svg.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,yaw,pitch];auto=false;svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.01;pitch=Math.max(-1.3,Math.min(1.3,drag[3]+(e.clientY-drag[1])*.01));draw()});
+ svg.addEventListener('pointerup',function(){drag=null});
+ var alive=true;(function loop(){if(!alive||!svg.isConnected)return;if(auto){yaw+=.008;draw()}requestAnimationFrame(loop)})();draw();return{draw:draw,stop:function(){alive=false}}}
+
+/* ---------- layout ---------- */
+var hero=el('div','kd-hero');hero.appendChild(el('h2',null,'\ud83e\uddca 3D Shapes & Views'));hero.appendChild(el('p',null,'Spin real 3D shapes, count faces, edges and vertices, and learn what a shape looks like from the top, the front and the side.'));root.appendChild(hero);
+var tabs=el('div','kd-tabs'),pane=el('div');root.appendChild(tabs);root.appendChild(pane);
+var TABS=[['learn','\ud83e\uddca Spin & Count'],['count','\ud83d\udd22 Count Quiz'],['cview','\ud83d\udce6 Cuboid Views'],['blocks','\ud83e\uddf1 Block Views'],['name','\u2753 Name the Solid'],['print','\ud83d\udda8\ufe0f Worksheet']];
+TABS.forEach(function(t){var b=el('button','kd-tab',t[1]);b.type='button';b.setAttribute('data-k',t[0]);b.onclick=function(){show(t[0])};tabs.appendChild(b)});
+var timers=[];function show(k){timers.forEach(function(t){clearInterval(t)});timers=[];[].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.getAttribute('data-k')===k)});pane.textContent='';scoreEls=[];({learn:learn,count:count,cview:cview,blocks:blocks,name:nameIt,print:printTab})[k]()}
+
+/* ---------- 1. Spin & Count (animated counting) ---------- */
+function learn(){var c=el('div','kd-card');c.appendChild(el('h3',null,'\ud83e\uddca Spin & Count'));c.appendChild(el('p',null,'Pick a shape. Drag it to turn it round. Press Faces, Edges or Vertices and watch them being counted.'));
+ var chips=el('div','kd-chips');c.appendChild(chips);var row=el('div','kd-row'),st=el('div','kd-col kd-stage'),info=el('div','kd-col');row.appendChild(st);row.appendChild(info);c.appendChild(row);pane.appendChild(c);
+ var cur=SOLIDS[1],opt={},sp=null;
+ SOLIDS.forEach(function(s){var b=el('button','kd-btn ghost'+(s===cur?' sel':''),s.n.replace(' (tetrahedron)',''));b.type='button';b.onclick=function(){cur=s;[].forEach.call(chips.children,function(x){x.classList.remove('sel')});b.classList.add('sel');setup()};chips.appendChild(b)});
+ function setup(){timers.forEach(function(t){clearInterval(t)});timers=[];if(sp)sp.stop();st.textContent='';opt={};sp=spinner(st,cur,function(){return opt});info.textContent='';info.appendChild(el('div','kd-q',cur.n));
+  var cnt=el('div','kd-count','');info.appendChild(cnt);var bt=el('div');info.appendChild(bt);
+  [['Faces',0],['Edges',1],['Vertices',2]].forEach(function(x){var b=el('button','kd-btn',x[0]);b.type='button';b.onclick=function(){timers.forEach(function(t){clearInterval(t)});timers=[];opt={};var total=cur.fev[x[1]];
+    if(cur.curved){if(x[1]===0)opt.faces=true;cnt.textContent=x[0]+': '+total;sp.draw();return}
+    if(x[1]===0){opt.faces=true;cnt.textContent='Faces: '+total+' (each face has its own colour)'}
+    else{var k=0,key=x[1]===1?'edgeCount':'vertCount';opt[x[1]===1?'edges':'verts']=true;opt[key]=0;opt.wire=true;var iv=setInterval(function(){k++;opt[key]=k;cnt.textContent=x[0]+': '+k;if(k>=total){clearInterval(iv);cnt.textContent=x[0]+': '+total+' \u2714'}},450);timers.push(iv)}};bt.appendChild(b)});
+  var tb=el('div');tb.style.marginTop='10px';[['Faces',0],['Edges',1],['Vertices',2]].forEach(function(x){var l=el('div','kd-line');l.appendChild(el('b',null,x[0]+':'));l.appendChild(document.createTextNode(' '+cur.fev[x[1]]));tb.appendChild(l)});info.appendChild(tb);
+  if(cur.curved)info.appendChild(el('div','kd-note',cur.note));else info.appendChild(el('div','kd-note','Euler\u2019s rule: Faces + Vertices \u2212 Edges = '+cur.fev[0]+' + '+cur.fev[2]+' \u2212 '+cur.fev[1]+' = '+(cur.fev[0]+cur.fev[2]-cur.fev[1])+'. It is 2 for every shape like this!'))}
+ setup();
+ c.appendChild(el('div','kd-note','Face = a flat surface.  Edge = where two faces meet (a line).  Vertex = a corner where edges meet (plural: vertices).'))}
+
+/* ---------- 2. Count Quiz ---------- */
+function count(){var c=el('div','kd-card');head(c,'\ud83d\udd22 Count Quiz');var body=el('div');c.appendChild(body);pane.appendChild(c);var poly=SOLIDS.filter(function(s){return!s.curved}),last=null,sp=null;
+ function round(){if(sp)sp.stop();body.textContent='';var s;do{s=pick(SOLIDS)}while(s===last);last=s;var w=pick([0,1,2]),W=['faces','edges','vertices'][w];var row=el('div','kd-row'),st=el('div','kd-col kd-stage'),r=el('div','kd-col');row.appendChild(st);row.appendChild(r);body.appendChild(row);
+  sp=spinner(st,s,function(){return{wire:!s.curved}});r.appendChild(el('div','kd-q','This is a '+s.n.toLowerCase()+'. How many '+W+' does it have?'));r.appendChild(el('div',null,'Drag the shape to see the back. Dashed lines are at the back.'));
+  var ans=s.fev[w],set={};set[ans]=1;while(Object.keys(set).length<4){var x=Math.max(0,ans+pick([-3,-2,-1,1,2,3,4]));set[x]=1}var opts=el('div'),fb=el('div','kd-fb');
+  shuffle(Object.keys(set).map(Number)).forEach(function(n){var b=el('button','kd-opt',String(n));b.type='button';b.onclick=function(){if(opts.getAttribute('data-done'))return;var ok=n===ans;mark(b,ok);if(ok){opts.setAttribute('data-done',1);fb.className='kd-fb ok';fb.textContent='\ud83c\udf89 Correct! A '+s.n.toLowerCase()+' has '+s.fev[0]+' faces, '+s.fev[1]+' edges and '+s.fev[2]+' vertices.';var nb=el('button','kd-btn gold','Next \u2192');nb.type='button';nb.onclick=round;r.appendChild(nb)}else{fb.className='kd-fb no';fb.textContent='Not quite. Use Spin & Count to check, then try again.'}};opts.appendChild(b)});
+  r.appendChild(opts);r.appendChild(fb)}
+ round()}
+
+/* ---------- 3. Cuboid Views (top / front / side as rectangles) ---------- */
+function cubSvg(l,w,h,doc,W,H){W=W||300;H=H||220;var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H},null,doc),k=Math.min(120/l,110/(h+w*.5)),L=l*k,Hh=h*k,D=w*k*.55,x0=(W-L-D)/2,y0=(H-Hh-D)/2+D;
+ sv('polygon',{points:[[x0,y0],[x0+D,y0-D],[x0+D+L,y0-D],[x0+L,y0]].join(' '),fill:doc?'#eee':'#ffa94d',stroke:'#1e3a6e','stroke-width':2},svg,doc);
+ sv('polygon',{points:[[x0+L,y0],[x0+L+D,y0-D],[x0+L+D,y0-D+Hh],[x0+L,y0+Hh]].join(' '),fill:doc?'#ddd':'#fd7e14',stroke:'#1e3a6e','stroke-width':2},svg,doc);
+ sv('rect',{x:x0,y:y0,width:L,height:Hh,fill:doc?'#fff':'#ff922b',stroke:'#1e3a6e','stroke-width':2},svg,doc);
+ function lab(x,y,t){var e=sv('text',{x:x,y:y,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#1e3a6e'},svg,doc);e.textContent=t}
+ lab(x0+L/2,y0+Hh+18,l+' cm');lab(x0-22,y0+Hh/2+5,h+' cm');lab(x0+L+D/2+30,y0-D/2+16,w+' cm');
+ var fr=sv('text',{x:x0+L/2,y:y0+Hh/2+5,'text-anchor':'middle','font-size':12,fill:'#1e3a6e'},svg,doc);fr.textContent='FRONT';return svg}
+function rectSvg(a,b,lab,doc){var W=140,H=110,k=Math.min(100/a,70/b),svg=sv('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H},null,doc);sv('rect',{x:(W-a*k)/2,y:(H-10-b*k)/2,width:a*k,height:b*k,fill:'#fff3bf',stroke:'#1e3a6e','stroke-width':2},svg,doc);var t=sv('text',{x:W/2,y:H-4,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#1e3a6e'},svg,doc);t.textContent=lab||(a+' cm by '+b+' cm');return svg}
+function cview(){var c=el('div','kd-card');head(c,'\ud83d\udce6 Cuboid Views');c.appendChild(el('div','kd-note','TOP view: what you see looking down (length \u00d7 width).  FRONT view: looking at the front face (length \u00d7 height).  SIDE view: looking at the side (width \u00d7 height).'));var body=el('div');c.appendChild(body);pane.appendChild(c);
+ function round(){body.textContent='';var l=rint(4,9),w=rint(2,6),h=rint(1,5);if(w===l)w--;if(h===w)h++;var v=pick(['top','front','side']),ans={top:[l,w],front:[l,h],side:[w,h]};var row=el('div','kd-row'),st=el('div','kd-col kd-stage'),r=el('div','kd-col');st.appendChild(cubSvg(l,w,h));row.appendChild(st);row.appendChild(r);body.appendChild(row);
+  r.appendChild(el('div','kd-q','Which rectangle is the '+v.toUpperCase()+' view?'));var cands=[ans.top,ans.front,ans.side,[l,l],[h,h+1]],seen={},list=[];cands.forEach(function(p){var key=p[0]+'x'+p[1];if(!seen[key]&&list.length<4){seen[key]=1;list.push(p)}});var fb=el('div','kd-fb'),box=el('div');
+  shuffle(list).forEach(function(p){var d=el('span','kd-pick');d.appendChild(rectSvg(p[0],p[1]));d.onclick=function(){if(box.getAttribute('data-done'))return;var ok=p[0]===ans[v][0]&&p[1]===ans[v][1];mark(d,ok);if(ok){box.setAttribute('data-done',1);fb.className='kd-fb ok';fb.textContent='\ud83c\udf89 Yes! The '+v+' view is '+ans[v][0]+' cm by '+ans[v][1]+' cm.';var nb=el('button','kd-btn gold','Next \u2192');nb.type='button';nb.onclick=round;r.appendChild(nb)}else{fb.className='kd-fb no';fb.textContent=v==='top'?'From the top you see the length and the width.':v==='front'?'From the front you see the length and the height.':'From the side you see the width and the height.'}};box.appendChild(d)});
+  r.appendChild(box);r.appendChild(fb)}
+ round()}
+
+/* ---------- 4. Block Views (stacks of cubes) ---------- */
+function makeStack(){for(var t=0;t<50;t++){var g=[],n=0;for(var y=0;y<3;y++){g.push([]);for(var x=0;x<3;x++){var mx=Math.min(y>0?g[y-1][x]:3,x>0?g[y][x-1]:3),h=mx?rint(Math.max(0,mx-2),mx):0;if(y===0&&x===0)h=rint(2,3);g[y].push(h);n+=h}}if(n>=4&&views(g).front.join()!==views(g).side.join())return g}return[[3,2,1],[2,1,0],[1,1,0]]}
+/* g[y][x]: y=0 is the BACK row, y=2 is the FRONT row; x=0 left */
+function views(g){var top=g.map(function(r){return r.map(function(h){return h>0?1:0})}),front=[0,1,2].map(function(x){return Math.max(g[0][x],g[1][x],g[2][x])}),side=[2,1,0].map(function(y){return Math.max.apply(0,g[y])});return{top:top,front:front,side:side}}
+function stackSvg(g,doc,W,H){W=W||300;H=H||250;var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H},null,doc),s=Math.min(30,(H-30)/6.2),ox=W/2,oy=H-14-3*s;
+ function iso(x,y,z){return[ox+(x-y)*s*.87,oy+(x+y)*s*.5-z*s]}
+ function cube(x,y,z){var a=iso(x,y,z+1),b=iso(x+1,y,z+1),c=iso(x+1,y+1,z+1),d=iso(x,y+1,z+1),e=iso(x+1,y+1,z),f=iso(x,y+1,z),g2=iso(x+1,y,z);
+  sv('polygon',{points:[a,b,c,d].join(' '),fill:doc?'#f1f3f5':'#ffe066',stroke:'#1e3a6e','stroke-width':1.5},svg,doc);sv('polygon',{points:[d,c,e,f].join(' '),fill:doc?'#dee2e6':'#4dabf7',stroke:'#1e3a6e','stroke-width':1.5},svg,doc);sv('polygon',{points:[b,g2,e,c].join(' '),fill:doc?'#ced4da':'#1c7ed6',stroke:'#1e3a6e','stroke-width':1.5},svg,doc)}
+ /* x goes right-down, y goes left-down: front row is y=2 (nearest), drawn last */
+ for(var dd=0;dd<=4;dd++)for(var x=0;x<3;x++){var y=dd-x;if(y<0||y>2)continue;for(var z=0;z<g[y][x];z++)cube(x,y,z)}
+ var t=sv('text',{x:iso(1.5,3.3,0)[0]-40,y:iso(1.5,3.3,0)[1]+14,'font-size':12,'font-weight':700,fill:'#1e3a6e'},svg,doc);t.textContent='\u2199 FRONT';var t2=sv('text',{x:iso(3.3,1.5,0)[0]+4,y:iso(3.3,1.5,0)[1]+14,'font-size':12,'font-weight':700,fill:'#1e3a6e'},svg,doc);t2.textContent='SIDE \u2198';return svg}
+function gridSvg(cells,rows,cols,doc){var s=20,svg=sv('svg',{viewBox:'0 0 '+(cols*s+4)+' '+(rows*s+4),width:cols*s+4,height:rows*s+4},null,doc);for(var r=0;r<rows;r++)for(var c=0;c<cols;c++)sv('rect',{x:2+c*s,y:2+r*s,width:s,height:s,fill:cells[r][c]?'#1e3a6e':'#fff',stroke:'#adb5bd','stroke-width':1},svg,doc);return svg}
+function colsToGrid(h){var rows=3,g=[];for(var r=0;r<rows;r++){g.push(h.map(function(v){return v>=rows-r?1:0}))}return g}
+function blocks(){var c=el('div','kd-card');head(c,'\ud83e\uddf1 Block Views');c.appendChild(el('p',null,'Look at the stack of cubes. Which picture shows the view asked for? Shaded squares show what you would see.'));var body=el('div');c.appendChild(body);pane.appendChild(c);
+ function round(){body.textContent='';var g=makeStack(),V=views(g),v=pick(['top','front','side']);var row=el('div','kd-row'),st=el('div','kd-col kd-stage'),r=el('div','kd-col');st.appendChild(stackSvg(g));row.appendChild(st);row.appendChild(r);body.appendChild(row);
+  r.appendChild(el('div','kd-q','Which is the '+v.toUpperCase()+' view?'));
+  function gr(k){return k==='top'?gridSvg(V.top,3,3):gridSvg(colsToGrid(V[k]),3,3)}
+  var opts=[['top',V.top],['front',colsToGrid(V.front)],['side',colsToGrid(V.side)]];var mir=colsToGrid(V[v==='top'?'front':v].slice().reverse());opts.push(['mirror',v==='top'?V.top.map(function(x){return x.slice().reverse()}):mir]);
+  var seen={},list=[];opts.forEach(function(o){var key=JSON.stringify(o[1]);if(!seen[key]){seen[key]=1;list.push(o)}});var target=JSON.stringify(v==='top'?V.top:colsToGrid(V[v]));
+  var fb=el('div','kd-fb'),box=el('div');shuffle(list).forEach(function(o){var d=el('span','kd-pick');d.appendChild(gridSvg(o[1],3,3));d.onclick=function(){if(box.getAttribute('data-done'))return;var ok=JSON.stringify(o[1])===target;mark(d,ok);if(ok){box.setAttribute('data-done',1);fb.className='kd-fb ok';fb.textContent='\ud83c\udf89 Correct! That is the '+v+' view.';var nb=el('button','kd-btn gold','Next \u2192');nb.type='button';nb.onclick=round;r.appendChild(nb)}else{fb.className='kd-fb no';fb.textContent=v==='top'?'From the TOP you see one square for every column of cubes, however tall.':'Count the tallest stack in each '+(v==='front'?'column you see from the front.':'row you see from the side.')}};box.appendChild(d)});
+  r.appendChild(box);r.appendChild(fb)}
+ round()}
+
+/* ---------- 5. Name the Solid ---------- */
+var CLUES=[['cube','I have 6 square faces, all the same size.'],['cuboid','I have 6 rectangle faces. A brick and a matchbox look like me.'],['triprism','I have 2 triangle faces and 3 rectangle faces. A tent looks like me.'],['sqpyr','I have a square base and 4 triangle faces that meet at the top.'],['tetra','All 4 of my faces are triangles.'],['cylinder','I have 2 circle faces and 1 curved surface. A tin can looks like me.'],['cone','I have 1 circle face, 1 curved surface and a pointed top. An ice-cream cone looks like me.'],['sphere','I am perfectly round with one curved surface, like a ball.'],['hexprism','I have 2 hexagon faces and 6 rectangle faces. A pencil looks like me.'],['pentprism','I have 2 pentagon faces and 5 rectangle faces.']];
+function nameIt(){var c=el('div','kd-card');head(c,'\u2753 Name the Solid');var body=el('div');c.appendChild(body);pane.appendChild(c);var deck=shuffle(CLUES),n=0,sp=null;
+ function round(){if(sp)sp.stop();body.textContent='';if(n>=deck.length){deck=shuffle(CLUES);n=0}var cl=deck[n++],s=SOLIDS.filter(function(x){return x.k===cl[0]})[0],showPic=Math.random()<.5;var row=el('div','kd-row'),st=el('div','kd-col kd-stage'),r=el('div','kd-col');row.appendChild(st);row.appendChild(r);body.appendChild(row);
+  if(showPic){sp=spinner(st,s,function(){return{}});r.appendChild(el('div','kd-q','What is this solid called?'))}else{st.appendChild(el('div','kd-q','\ud83e\udd14 '+cl[1]));r.appendChild(el('div','kd-q','Who am I?'))}
+  var ch=shuffle([s].concat(shuffle(SOLIDS.filter(function(x){return x!==s})).slice(0,3))),opts=el('div'),fb=el('div','kd-fb');
+  ch.forEach(function(x){var b=el('button','kd-opt',x.n.replace(' (tetrahedron)',''));b.type='button';b.onclick=function(){if(opts.getAttribute('data-done'))return;var ok=x===s;mark(b,ok);if(ok){opts.setAttribute('data-done',1);fb.className='kd-fb ok';fb.textContent='\ud83c\udf89 Yes! '+s.n+'.';if(!showPic){st.textContent='';sp=spinner(st,s,function(){return{}})}var nb=el('button','kd-btn gold','Next \u2192');nb.type='button';nb.onclick=round;r.appendChild(nb)}else{fb.className='kd-fb no';fb.textContent='Not quite \u2013 try again.'}};opts.appendChild(b)});
+  r.appendChild(opts);r.appendChild(fb)}
+ round()}
+
+/* ---------- 6. Worksheet ---------- */
+function printTab(){var c=el('div','kd-card');c.appendChild(el('h3',null,'\ud83d\udda8\ufe0f Printable Worksheet'));c.appendChild(el('p',null,'Each press makes a NEW worksheet with an answer key on the last page. A4 size.'));
+ var b=el('button','kd-btn gold','\ud83d\udda8\ufe0f Make & print a worksheet');b.type='button';b.onclick=function(){makePrint(true)};c.appendChild(b);pane.appendChild(c)}
+function makePrint(doPrint){var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);var d=f.contentWindow.document;d.open();d.close();
+ var st=d.createElement('style');st.textContent='@page{size:A4;margin:14mm 12mm 16mm;@bottom-center{content:"keytoenjoylearningmaths.blogspot.com";font-family:Arial,sans-serif;font-size:9pt;color:#1e3a6e}@bottom-right{content:counter(page) " / " counter(pages);font-family:Arial,sans-serif;font-size:8pt;color:#555}}body{font-family:Arial,sans-serif;font-size:12pt;color:#000}h1{font-size:17pt;color:#1e3a6e;margin:0 0 4px}h2{font-size:13pt;color:#1e3a6e;border-bottom:1.5px solid #1e3a6e;padding-bottom:3px;margin:16px 0 6px;break-after:avoid}.nm{font-size:11pt;margin:6px 0 10px}table.t{border-collapse:collapse;width:100%;font-size:11pt}table.t td,table.t th{border:1px solid #777;padding:4px;text-align:center}table.t th{background:#eef3ff}.grid{display:flex;flex-wrap:wrap;gap:8px}.cell{width:48%;box-sizing:border-box;border:1px solid #999;border-radius:6px;padding:4px;page-break-inside:avoid;font-size:11pt}.box{display:inline-block;width:30%;height:90px;border:1px solid #999;border-radius:6px;margin:4px 1%;vertical-align:top;font-size:9pt;padding:2px 4px}.st{margin:6px 0;page-break-inside:avoid}.key{page-break-before:always}';
+ d.head.appendChild(st);var B=d.body;function add(p,t,c,x){var e=d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;p.appendChild(e);return e}
+ add(B,'h1',null,'3D Shapes and Views \u2013 Worksheet');add(B,'div','nm','Name: ______________________   Date: ____________   Score: ______');var KEY=[];
+ add(B,'h2',null,'A. Complete the table.');var tb=add(B,'table','t'),hr=add(tb,'tr');['Solid','Picture','Faces','Edges','Vertices'].forEach(function(h){add(hr,'th',null,h)});var ka=[];
+ shuffle(SOLIDS.filter(function(s){return!s.curved})).slice(0,5).forEach(function(s,i){var tr=add(tb,'tr');add(tr,'td',null,(i+1)+'. '+s.n);var td=add(tr,'td');var g=sv('svg',{viewBox:'0 0 120 100',width:80,height:66},td,d);render(g,s,.6,.45,{wire:true},120,100,d);add(tr,'td',null,'');add(tr,'td',null,'');add(tr,'td',null,'');ka.push((i+1)+'. '+s.n+': '+s.fev[0]+' faces, '+s.fev[1]+' edges, '+s.fev[2]+' vertices')});KEY.push(['A',ka]);
+ add(B,'h2',null,'B. Draw the top view, front view and side view of each cuboid. Write the measurements.');var kb=[],gg=add(B,'div');
+ for(var i=0;i<2;i++){var l=rint(4,9),w=rint(2,6),h=rint(1,5);if(w===l)w--;if(h===w)h++;var cell=add(gg,'div','st');add(cell,'div',null,(i+1)+'.');cell.appendChild(cubSvg(l,w,h,d,260,170));['Top view','Front view','Side view'].forEach(function(t){add(cell,'div','box',t)});kb.push((i+1)+'. Top '+l+' cm by '+w+' cm; front '+l+' cm by '+h+' cm; side '+w+' cm by '+h+' cm')}KEY.push(['B',kb]);
+ add(B,'h2',null,'C. Shade the squares to show the top, front and side views of each stack.');var kc=[],g2=add(B,'div','grid');
+ for(var j=0;j<2;j++){var S=makeStack(),V=views(S),cl=add(g2,'div','cell');add(cl,'div',null,(j+1)+'.');cl.appendChild(stackSvg(S,d,220,170));var vv=add(cl,'div');['Top','Front','Side'].forEach(function(t){var w2=add(vv,'span');w2.style.cssText='display:inline-block;margin:4px 8px;text-align:center;font-size:10pt';add(w2,'div',null,t);w2.appendChild(gridSvg([[0,0,0],[0,0,0],[0,0,0]],3,3,d))});
+  kc.push((j+1)+'. Top (rows back to front): '+V.top.map(function(r){return r.join('')}).join(' / ')+'; front column heights (left to right): '+V.front.join(', ')+'; side heights (front to back): '+V.side.join(', '))}KEY.push(['C',kc]);
+ add(B,'h2',null,'D. Name the solid.');var kd=[];shuffle(CLUES).slice(0,5).forEach(function(cl2,i){var s=SOLIDS.filter(function(x){return x.k===cl2[0]})[0];add(B,'div','st',(i+1)+'. '+cl2[1]+'   ____________________');kd.push((i+1)+'. '+s.n)});KEY.push(['D',kd]);
+ var key=add(B,'div','key');add(key,'h1',null,'Answer Key');KEY.forEach(function(sec){add(key,'h2',null,'Section '+sec[0]);sec[1].forEach(function(l2){add(key,'div','st',l2)})});
+ if(doPrint)setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},2000)},400);return f}
+
+window.KD={SOLIDS:SOLIDS,views:views,show:show,makePrint:makePrint};
+show('learn');
+})();
+</script>
